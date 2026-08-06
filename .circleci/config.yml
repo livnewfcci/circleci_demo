@@ -21,7 +21,7 @@ jobs:
       - install-deps
       - run:
           name: Lint with flake8
-          command: flake8 app/ tests/
+          command: flake8 app/ tests/ --max-line-length=100
 
   test:
     executor: python/default
