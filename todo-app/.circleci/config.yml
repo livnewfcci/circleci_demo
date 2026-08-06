@@ -1,0 +1,70 @@
+version: 2.1
+
+orbs:
+  python: circleci/python@2.1.1
+
+# ── Reusable commands ──────────────────────────────────────────────────────────
+commands:
+  install-deps:
+    description: "Install Python dependencies with caching"
+    steps:
+      - python/install-packages:
+          pkg-manager: pip
+          pip-dependency-file: requirements.txt
+
+# ── Jobs ───────────────────────────────────────────────────────────────────────
+jobs:
+  lint:
+    executor: python/default
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Lint with flake8
+          command: flake8 app/ tests/
+
+  test:
+    executor: python/default
+    steps:
+      - checkout
+      - install-deps
+      - run:
+          name: Run tests with coverage
+          command: python -m pytest
+      - store_test_results:
+          path: test-results
+      - store_artifacts:
+          path: test-results
+          destination: test-results
+      - persist_to_workspace:
+          root: ~/project
+          paths:
+            - .
+
+  # Placeholder deploy job — swap in Heroku/Render/Railway steps when ready
+  deploy:
+    executor: python/default
+    steps:
+      - attach_workspace:
+          at: ~/project
+      - run:
+          name: Deploy (placeholder)
+          command: |
+            echo "Deploy step — wire up your hosting provider here"
+            echo "e.g. git push heroku main"
+
+# ── Workflow ───────────────────────────────────────────────────────────────────
+workflows:
+  build-test-deploy:
+    jobs:
+      - lint
+      - test:
+          requires:
+            - lint
+      - deploy:
+          requires:
+            - test
+          filters:
+            branches:
+              only:
+                - main
